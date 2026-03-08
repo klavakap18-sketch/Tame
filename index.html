@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Timer Widget Generator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+padding:20px;
+}
+
+.container{
+display:flex;
+gap:30px;
+}
+
+.panel{
+background:white;
+padding:20px;
+border-radius:10px;
+width:350px;
+}
+
+.preview{
+background:transparent;
+padding:20px;
+}
+
+.timer-box{
+width:300px;
+height:150px;
+border-radius:10px;
+position:relative;
+overflow:hidden;
+}
+
+.fill{
+position:absolute;
+bottom:0;
+left:0;
+height:100%;
+width:100%;
+transform-origin:left;
+}
+
+.image{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.time{
+text-align:center;
+font-size:30px;
+margin-top:10px;
+}
+
+textarea{
+width:100%;
+height:150px;
+}
+
+button{
+margin-top:10px;
+padding:10px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Countdown Timer Generator</h2>
+
+<div class="container">
+
+<div class="panel">
+
+<label>Минуты</label>
+<input id="minutes" type="number" value="1">
+
+<label>Секунды</label>
+<input id="seconds" type="number" value="0">
+
+<br><br>
+
+<label>Цвет заполнения</label>
+<input id="color" type="color" value="#00aaff">
+
+<br><br>
+
+<label>Цвет фона</label>
+<input id="bgcolor" type="color" value="#eeeeee">
+
+<br><br>
+
+<label>Картинка</label>
+<input id="image" type="file">
+
+<br><br>
+
+<label>Аудио</label>
+<input id="audio" type="file">
+
+<br>
+
+<button onclick="updatePreview()">Обновить предпросмотр</button>
+
+<button onclick="generateCode()">Получить код</button>
+
+<textarea id="code"></textarea>
+
+</div>
+
+<div class="preview">
+
+<div id="timerPreview">
+
+<div class="timer-box" id="box">
+
+<img id="img" class="image">
+
+<div id="fill" class="fill"></div>
+
+</div>
+
+<div id="time" class="time">01:00</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let totalSeconds=60
+let remaining=60
+let timer=null
+
+function updatePreview(){
+
+let m=parseInt(minutes.value)||0
+let s=parseInt(seconds.value)||0
+
+totalSeconds=m*60+s
+remaining=totalSeconds
+
+time.innerText=format(remaining)
+
+box.style.background=bgcolor.value
+fill.style.background=color.value
+
+if(image.files[0]){
+img.src=URL.createObjectURL(image.files[0])
+}
+
+if(timer)clearInterval(timer)
+
+timer=setInterval(run,1000)
+
+}
+
+function run(){
+
+remaining--
+
+if(remaining<0){
+clearInterval(timer)
+if(audio.files[0]){
+new Audio(URL.createObjectURL(audio.files[0])).play()
+}
+return
+}
+
+time.innerText=format(remaining)
+
+let progress=remaining/totalSeconds
+fill.style.transform="scaleX("+progress+")"
+
+}
+
+function format(t){
+
+let m=Math.floor(t/60)
+let s=t%60
+
+return String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')
+
+}
+
+function generateCode(){
+
+let code=`
+<div id="timerWidget">
+
+<style>
+
+#timerWidget{
+background:transparent;
+width:300px;
+font-family:Arial;
+}
+
+#tw-box{
+width:300px;
+height:150px;
+background:${bgcolor.value};
+position:relative;
+overflow:hidden;
+border-radius:10px;
+}
+
+#tw-fill{
+position:absolute;
+bottom:0;
+left:0;
+height:100%;
+width:100%;
+background:${color.value};
+transform-origin:left;
+}
+
+#tw-time{
+text-align:center;
+font-size:28px;
+margin-top:5px;
+}
+
+</style>
+
+<div id="tw-box">
+<div id="tw-fill"></div>
+</div>
+
+<div id="tw-time">${format(totalSeconds)}</div>
+
+<script>
+
+let total=${totalSeconds}
+let remain=${totalSeconds}
+
+let fill=document.getElementById("tw-fill")
+let time=document.getElementById("tw-time")
+
+function format(t){
+let m=Math.floor(t/60)
+let s=t%60
+return String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')
+}
+
+let t=setInterval(()=>{
+
+remain--
+
+if(remain<0){
+clearInterval(t)
+return
+}
+
+time.innerText=format(remain)
+
+let p=remain/total
+fill.style.transform="scaleX("+p+")"
+
+},1000)
+
+<\/script>
+
+</div>
+`
+
+document.getElementById("code").value=code
+
+}
+
+updatePreview()
+
+</script>
+
+</body>
+</html>
